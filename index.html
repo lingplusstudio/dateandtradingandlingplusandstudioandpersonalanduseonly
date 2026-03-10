@@ -2,23 +2,63 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <title>當沖閃電戰控台 V9.4</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>當沖閃電戰控台 V9.5</title>
     <style>
-        body { font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif; background: #f0f2f5; padding: 20px; display: flex; flex-direction: column; align-items: center; }
-        .container { width: 1100px; display: flex; gap: 20px; }
-        .panel { flex: 1; background: #fff; padding: 22px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-top: 6px solid #ccc; }
+        body { font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif; background: #f0f2f5; margin: 0; padding: 15px; display: flex; flex-direction: column; align-items: center; }
+        
+        /* 響應式容器：電腦三欄，手機單欄 */
+        .container { 
+            width: 100%; 
+            max-width: 1200px; 
+            display: flex; 
+            flex-direction: row; 
+            flex-wrap: wrap; /* 允許換行 */
+            gap: 15px; 
+        }
+
+        .panel { 
+            flex: 1; 
+            min-width: 320px; /* 手機最小寬度 */
+            background: #fff; 
+            padding: 20px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+            border-top: 6px solid #ccc; 
+            box-sizing: border-box;
+        }
+
+        /* 手機版自動切換為垂直排列 */
+        @media (max-width: 768px) {
+            .container { flex-direction: column; }
+            .panel { width: 100%; min-width: unset; }
+        }
+
         .panel-plan { border-color: #34495e; }
         .panel-real { border-color: #27ae60; background: #f9fff9; }
         .panel-result { border-color: #2980b9; background: #f0f7ff; }
+
         h2 { font-size: 18px; margin-top: 0; display: flex; align-items: center; gap: 8px; color: #2c3e50; }
         .input-group { margin-bottom: 12px; }
-        label { display: block; font-size: 13px; color: #666; margin-bottom: 4px; font-weight: bold; }
-        input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 16px; box-sizing: border-box; transition: 0.2s; }
-        input:focus { border-color: #2980b9; outline: none; }
+        label { display: block; font-size: 13px; color: #666; margin-bottom: 5px; font-weight: bold; }
+        
+        /* 放大輸入框方便點擊 */
+        input { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid #ddd; 
+            border-radius: 8px; 
+            font-size: 16px; 
+            box-sizing: border-box; 
+            -webkit-appearance: none; /* 移除 iOS 內建陰影 */
+        }
+        
+        input:focus { border-color: #2980b9; outline: none; background: #fff; }
+
         .info-row { display: flex; justify-content: space-between; font-size: 12px; margin-top: 4px; color: #7f8c8d; }
         .res-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 15px; }
         
-        /* 視覺強化：張數縮小、停損放大 */
+        /* 視覺強化 */
         .plan-sheets-val { font-size: 18px; font-weight: bold; color: #2c3e50; }
         .stop-price-val { font-size: 26px; font-weight: bold; color: #e74c3c; background: #fff1f0; padding: 4px 12px; border-radius: 6px; border: 2px solid #ffa39e; }
         
@@ -35,18 +75,18 @@
             <h2>🛡️ 1. 計畫決策</h2>
             <div class="input-group">
                 <label>單筆風險金上限</label>
-                <input type="number" id="riskLimit" value="10000" oninput="planTrade()">
+                <input type="number" id="riskLimit" value="10000" inputmode="decimal" oninput="planTrade()">
             </div>
             <div class="input-group">
                 <label>昨日收盤價 (Base)</label>
-                <input type="number" id="basePrice" placeholder="輸入昨收" oninput="calcLimit()">
+                <input type="number" id="basePrice" placeholder="輸入昨收" inputmode="decimal" oninput="calcLimit()">
                 <div class="info-row">
                     <span>漲停: <b id="upLimit" style="color:#e74c3c">--</b></span>
                     <span>跌停: <b id="downLimit" style="color:#27ae60">--</b></span>
                 </div>
             </div>
-            <div class="input-group"><label>左 K 最高 (買入價)</label><input type="number" id="topPrice" oninput="planTrade()"></div>
-            <div class="input-group"><label>右 K 最低 (支撐價)</label><input type="number" id="bottomPrice" oninput="planTrade()"></div>
+            <div class="input-group"><label>左 K 最高 (買入價)</label><input type="number" id="topPrice" inputmode="decimal" oninput="planTrade()"></div>
+            <div class="input-group"><label>右 K 最低 (支撐價)</label><input type="number" id="bottomPrice" inputmode="decimal" oninput="planTrade()"></div>
             
             <div id="planOutput" style="margin-top:20px; padding:15px; border-radius:8px; background:#f8f9fa; border:1px solid #e9ecef;">
                 <div class="res-row"><span>真空盒狀態</span><b id="vCheck">--</b></div>
@@ -55,26 +95,26 @@
                 <hr>
                 <div class="res-row"><span>預估最大損失</span><b id="planLoss" style="color:#666">--</b></div>
             </div>
-            <div id="riskWarning" class="warning-box">🛑 注意：損失已超出風險上限！</div>
+            <div id="riskWarning" class="warning-box">🛑 注意：損失已超出上限！</div>
         </div>
 
         <div class="panel panel-real">
             <h2>⚔️ 2. 實戰 Key-in</h2>
-            <div class="input-group"><label>實際買入價</label><input type="number" id="realBuyPrice" placeholder="成交價" oninput="syncReal()"></div>
-            <div class="input-group"><label>實際成交張數</label><input type="number" id="realSheets" placeholder="成交量" oninput="syncReal()"></div>
-            <div style="height: 40px;"></div>
+            <div class="input-group"><label>實際買入價</label><input type="number" id="realBuyPrice" inputmode="decimal" oninput="syncReal()"></div>
+            <div class="input-group"><label>實際成交張數</label><input type="number" id="realSheets" inputmode="numeric" oninput="syncReal()"></div>
+            <div style="height: 20px;"></div>
             <div class="input-group">
                 <label style="color:#27ae60">實際/模擬賣出價</label>
-                <input type="number" id="realSellPrice" style="border:2px solid #27ae60; height:55px; font-size:24px;" placeholder="賣出點位" oninput="syncReal()">
+                <input type="number" id="realSellPrice" style="border:2px solid #27ae60; height:55px; font-size:24px;" inputmode="decimal" oninput="syncReal()">
             </div>
         </div>
 
         <div class="panel panel-result">
             <h2>💰 3. 對帳結算</h2>
-            <div class="res-row"><span>保本參考價 (含稅費)</span><b id="bePrice" style="color:#8e44ad; font-size:18px;">--</b></div>
+            <div class="res-row"><span>保本參考價</span><b id="bePrice" style="color:#8e44ad; font-size:18px;">--</b></div>
             <hr>
-            <div class="res-row"><span>APP 帳面損益 (紅字)</span><b id="appProfit" style="font-size:18px;">$0</b></div>
-            <div class="res-row" style="font-size:12px; color:#7f8c8d;"><span>(預計退傭回饋: <span id="rebate">+$0</span>)</span></div>
+            <div class="res-row"><span>APP 帳面損益</span><b id="appProfit" style="font-size:18px;">$0</b></div>
+            <div class="res-row" style="font-size:12px; color:#7f8c8d;"><span>(退傭預估: <span id="rebate">+$0</span>)</span></div>
             <hr>
             <div style="text-align:center; padding:15px; background:#fff; border-radius:10px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);">
                 <span style="font-size:14px; color:#666; font-weight:bold;">最終實領淨利</span><br>
